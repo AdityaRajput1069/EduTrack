@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance | EduTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<!-- ========================================= -->
+<!-- SIDEBAR -->
+<!-- ========================================= -->
+
+<aside class="sidebar">
+
+    <!-- LOGO -->
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            E
+        </div>
+
+        <div>
+
+            <h2>EduTrack</h2>
+
+            <span>
+                Smart Attendance
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <!-- DASHBOARD -->
+
+        <a href="/"
+           class="nav-link">
+
+            <span>⌂</span>
+
+            Dashboard
+
+        </a>
+
+
+        <!-- STUDENTS -->
+
+        <a href="/student"
+           class="nav-link">
+
+            <span>👨‍🎓</span>
+
+            Students
+
+        </a>
+
+
+        <!-- ATTENDANCE -->
+
+        <a href="/attendance"
+           class="nav-link active">
+
+            <span>✓</span>
+
+            Attendance
+
+        </a>
+
+    </nav>
+
+
+    <!-- SIDEBAR BOTTOM -->
+
+    <div class="sidebar-bottom">
+
+        <div class="school-mini">
+
+            <div class="school-avatar">
+                S
+            </div>
+
+            <div>
+
+                <strong>
+                    Virendra Swaroop Group of Institutions
+                </strong>
+
+                <small>
+                    Administrator
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</aside>
+
+
+
+<!-- ========================================= -->
+<!-- MAIN CONTENT -->
+<!-- ========================================= -->
+
+<main class="main">
+
+
+    <!-- ========================================= -->
+    <!-- ATTENDANCE PAGE -->
+    <!-- ========================================= -->
+
+    <div class="attendance-page">
+
+
+        <!-- HEADER -->
+
+        <header class="attendance-header">
+
+            <div>
+
+                <p class="eyebrow">
+                    STUDENT MANAGEMENT
+                </p>
+
+                <h1>
+                    Take Attendance
+                </h1>
+
+                <p class="subtitle">
+                    Mark today's attendance for every student.
+                </p>
+
+            </div>
+
+
+            <!-- DATE -->
+
+            <div class="attendance-date">
+
+                <span>
+                    📅
+                </span>
+
+                <div>
+
+                    <strong>
+                        {{ today }}
+                    </strong>
+
+                    <small>
+                        Today's Attendance
+                    </small>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- ================================= -->
+        <!-- STUDENT ATTENDANCE -->
+        <!-- ================================= -->
+
+        {% if students %}
+
+        <form
+            action="/save-attendance"
+            method="POST"
+        >
+
+            <!-- DATE -->
+
+            <input
+                type="hidden"
+                name="date"
+                value="{{ today }}"
+            >
+
+
+            <!-- TABLE PANEL -->
+
+            <div class="panel attendance-panel">
+
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <h3>
+                            Student Attendance
+                        </h3>
+
+                        <p>
+                            Mark each student's attendance status.
+                        </p>
+
+                    </div>
+
+                    <span class="attendance-count">
+                        {{ students|length }} Students
+                    </span>
+
+                </div>
+
+
+                <!-- TABLE -->
+
+                <div class="table-wrapper">
+
+                    <table class="attendance-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Student
+                                </th>
+
+                                <th>
+                                    Roll Number
+                                </th>
+
+                                <th>
+                                    Class
+                                </th>
+
+                                <th>
+                                    Attendance
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+
+                        {% for student in students %}
+
+                            {% set current_status =
+                                attendance_map.get(student['id'], '') %}
+
+
+                            <tr>
+
+
+                                <!-- STUDENT -->
+
+                                <td>
+
+                                    <div class="student-cell">
+
+                                        <div class="avatar">
+
+                                            {{ student['name'][0]|upper }}
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <strong>
+                                                {{ student['name'] }}
+                                            </strong>
+
+                                            <small>
+                                                Student ID {{ student['id'] }}
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- ROLL NUMBER -->
+
+                                <td>
+
+                                    <span class="roll-number">
+                                        {{ student['roll_number'] }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- CLASS -->
+
+                                <td>
+
+                                    <span class="class-name">
+                                        {{ student['class_name'] }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- ATTENDANCE -->
+
+                                <td>
+
+
+                                    <div class="status-buttons">
+
+
+                                        <!-- PRESENT -->
+
+                                        <input
+                                            type="radio"
+                                            id="present-{{ student['id'] }}"
+                                            name="status_{{ student['id'] }}"
+                                            value="Present"
+
+                                            {% if current_status == 'Present' %}
+                                            checked
+                                            {% endif %}
+                                        >
+
+
+                                        <label
+                                            for="present-{{ student['id'] }}"
+                                            class="status-btn present-btn"
+                                        >
+
+                                            ✓ Present
+
+                                        </label>
+
+
+
+                                        <!-- ABSENT -->
+
+                                        <input
+                                            type="radio"
+                                            id="absent-{{ student['id'] }}"
+                                            name="status_{{ student['id'] }}"
+                                            value="Absent"
+
+                                            {% if current_status == 'Absent' %}
+                                            checked
+                                            {% endif %}
+                                        >
+
+
+                                        <label
+                                            for="absent-{{ student['id'] }}"
+                                            class="status-btn absent-btn"
+                                        >
+
+                                            × Absent
+
+                                        </label>
+
+
+                                    </div>
+
+                                </td>
+
+
+                            </tr>
+
+
+                        {% endfor %}
+
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- ================================= -->
+            <!-- ACTION BUTTONS -->
+            <!-- ================================= -->
+
+            <div class="save-area">
+
+
+                <button
+                    type="submit"
+                    class="save-btn"
+                >
+
+                    ✓
+                    Save Attendance
+
+                </button>
+
+
+                <a
+                    href="/attendance-results"
+                    class="results-btn"
+                >
+
+                    View Results
+                    →
+
+                </a>
+
+
+            </div>
+
+
+        </form>
+
+
+        <!-- ================================= -->
+        <!-- NO STUDENTS -->
+        <!-- ================================= -->
+
+        {% else %}
+
+        <div class="panel empty-attendance">
+
+            <div class="empty-icon">
+                👨‍🎓
+            </div>
+
+            <h2>
+                No Students Found
+            </h2>
+
+            <p>
+                Add students first, then take attendance.
+            </p>
+
+            <a
+                href="/student"
+                class="primary-btn"
+            >
+                + Add Student
+            </a>
+
+        </div>
+
+        {% endif %}
+
+
+    </div>
+
+
+</main>
+
+
+</body>
+
+</html>
