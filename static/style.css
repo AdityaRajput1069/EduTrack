@@ -230,11 +230,6 @@ nav {
     gap: 7px;
 }
 
-/* IMPORTANT:
-   Do NOT use ".nav-link span" for icons.
-   Dashboard was getting its icon/text mixed together.
-*/
-
 .nav-link {
     position: relative;
 
@@ -268,9 +263,11 @@ nav {
 
 /* =========================================================
    NAV ICON
+   Works with the current HTML:
+   <span>⌂</span> Dashboard
    ========================================================= */
 
-.nav-link .nav-icon {
+.nav-link > span:first-child {
     width: 20px;
     min-width: 20px;
     max-width: 20px;
@@ -286,43 +283,27 @@ nav {
     justify-content: center;
 
     margin: 0;
-
     padding: 0;
 
     line-height: 1;
 
-    font-size: 0;
+    font-size: 15px;
 
     opacity: 0.85;
 
     overflow: visible;
-}
 
-.nav-link .nav-icon svg {
-    width: 18px;
-    height: 18px;
+    flex-shrink: 0;
 
-    display: block;
-
-    fill: none;
-
-    stroke: currentColor;
-
-    stroke-width: 1.8;
-
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    transition:
+        transform 0.25s ease,
+        filter 0.25s ease;
 }
 
 
 /* =========================================================
    NAV TEXT
    ========================================================= */
-
-/*
-   This is deliberately separated from the icon.
-   If your HTML contains a span for the text, this catches it.
-*/
 
 .nav-link .nav-text {
     display: block;
@@ -353,22 +334,18 @@ nav {
 }
 
 
-/* =========================================================
-   FALLBACK FOR NAV LINKS WITHOUT .nav-text
-   ========================================================= */
-
 /*
-   If your dashboard HTML currently has:
-   <a class="nav-link">
-       <span class="nav-icon">...</span>
-       Dashboard
-   </a>
-
-   the text remains normal because we only target .nav-icon.
+   This also supports the current HTML where
+   Dashboard / Students / Attendance are plain text
+   rather than wrapped inside .nav-text.
 */
 
-.nav-link > *:not(.nav-icon) {
+.nav-link > span:first-child + * {
     min-width: 0;
+}
+
+.nav-link {
+    line-height: 1.2;
 }
 
 
@@ -392,16 +369,11 @@ nav {
         inset 0 0 20px rgba(79,156,255,0.035);
 }
 
-.nav-link:hover .nav-icon {
+.nav-link:hover > span:first-child {
     transform: translateX(2px);
-}
 
-.nav-icon {
-    transition: transform 0.25s ease;
-}
-
-.nav-link:hover .nav-icon svg {
-    filter: drop-shadow(0 0 6px currentColor);
+    filter:
+        drop-shadow(0 0 6px currentColor);
 }
 
 
@@ -1630,6 +1602,173 @@ tbody tr:hover {
 
 
 /* =========================================================
+   CLASS / SECTION GRID
+   ========================================================= */
+
+.class-section-grid {
+    grid-column: 1 / -1;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 18px;
+}
+
+
+/* =========================================================
+   CLASS / SECTION SELECT
+   ========================================================= */
+
+.form-select {
+    width: 100% !important;
+
+    padding: 12px 14px !important;
+
+    border: 1px solid var(--border) !important;
+
+    border-radius: 10px !important;
+
+    background:
+        rgba(255,255,255,0.035) !important;
+
+    color: var(--text) !important;
+
+    font-family: inherit;
+
+    font-size: 12px !important;
+
+    outline: none;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.form-select:hover {
+    border-color:
+        rgba(79,156,255,0.30) !important;
+}
+
+.form-select:focus {
+    border-color:
+        rgba(79,156,255,0.55) !important;
+
+    background:
+        rgba(79,156,255,0.035) !important;
+
+    box-shadow:
+        0 0 0 3px rgba(79,156,255,0.08),
+        0 0 25px rgba(79,156,255,0.05);
+}
+
+.form-select option {
+    background: #0f1728;
+    color: var(--text);
+}
+
+
+/* =========================================================
+   CLASS / SECTION INFO
+   ========================================================= */
+
+.class-section-info {
+    margin-top: 3px;
+
+    color: var(--text-muted);
+
+    font-size: 9px;
+
+    opacity: 1;
+}
+
+
+/* =========================================================
+   CLASS / SECTION BADGES
+   ========================================================= */
+
+.class-badge {
+    display: inline-flex !important;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 6px 10px !important;
+
+    border-radius: 8px !important;
+
+    background:
+        rgba(79,156,255,0.10) !important;
+
+    border:
+        1px solid rgba(79,156,255,0.16) !important;
+
+    color: #8ec3ff !important;
+
+    font-size: 10px !important;
+
+    font-weight: 700 !important;
+}
+
+.section-badge {
+    display: inline-flex !important;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-left: 6px !important;
+
+    padding: 6px 10px !important;
+
+    border-radius: 8px !important;
+
+    background:
+        rgba(255,255,255,0.045) !important;
+
+    border:
+        1px solid rgba(255,255,255,0.08) !important;
+
+    color: var(--text-soft) !important;
+
+    font-size: 10px !important;
+
+    font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   STUDENT FORM WIDTH FIX
+   ========================================================= */
+
+/*
+   Form children:
+   1. Name
+   2. Roll Number
+   3. Class + Section
+   4. Email
+   5. Submit
+*/
+
+.student-form > .class-section-grid {
+    grid-column: 1 / -1;
+}
+
+.student-form > .form-group:nth-child(4) {
+    grid-column: 1 / -1;
+}
+
+.student-form > .primary-btn {
+    grid-column: 1 / -1;
+
+    justify-self: start;
+}
+
+
+/* =========================================================
    EMPTY STATE
    ========================================================= */
 
@@ -1798,10 +1937,28 @@ tbody tr:hover {
         grid-template-columns: 1fr;
     }
 
+    .class-section-grid {
+        grid-template-columns: 1fr;
+
+        grid-column: 1 / -1;
+    }
+
+    .student-form > .form-group:nth-child(4) {
+        grid-column: 1 / -1;
+    }
+
+    .student-form > .primary-btn {
+        grid-column: 1 / -1;
+
+        width: 100%;
+    }
+
     .student-actions {
         flex-direction: column;
 
         align-items: stretch;
+
+        min-width: 90px;
     }
 
     .edit-btn,
@@ -1817,13 +1974,15 @@ tbody tr:hover {
 
 button,
 a,
-input {
+input,
+select {
     -webkit-tap-highlight-color: transparent;
 }
 
 a:focus-visible,
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
     outline: 2px solid var(--blue);
 
     outline-offset: 3px;
@@ -1850,152 +2009,8 @@ input:focus-visible {
 
 /* =========================================================
    =========================================================
-   STEP 2 — FINAL ICON OVERLAP FIX
-   =========================================================
-   This block intentionally comes LAST.
-   It overrides the old ".nav-link span" behavior.
-   ========================================================= */
-
-
-/* Kill the old generic span icon sizing */
-.nav-link > span:not(.nav-icon) {
-    width: auto !important;
-
-    min-width: 0 !important;
-
-    max-width: none !important;
-
-    display: block !important;
-
-    flex: 1 1 auto !important;
-
-    margin: 0 !important;
-    padding: 0 !important;
-
-    font-size: inherit !important;
-
-    line-height: 1.2 !important;
-
-    opacity: 1 !important;
-
-    overflow: hidden !important;
-
-    white-space: nowrap !important;
-
-    text-overflow: ellipsis !important;
-}
-
-
-/* Actual icon gets its own isolated space */
-.nav-link > .nav-icon {
-    width: 20px !important;
-    min-width: 20px !important;
-    max-width: 20px !important;
-
-    height: 20px !important;
-
-    flex: 0 0 20px !important;
-
-    display: inline-flex !important;
-
-    align-items: center !important;
-    justify-content: center !important;
-
-    margin: 0 !important;
-    padding: 0 !important;
-
-    font-size: 0 !important;
-
-    line-height: 1 !important;
-
-    overflow: visible !important;
-}
-
-
-/* SVG itself cannot behave like text */
-.nav-link > .nav-icon svg {
-    width: 18px !important;
-    height: 18px !important;
-
-    display: block !important;
-
-    flex: 0 0 auto !important;
-
-    margin: 0 !important;
-    padding: 0 !important;
-
-    position: relative !important;
-
-    transform: none !important;
-
-    fill: none !important;
-
-    stroke: currentColor !important;
-
-    stroke-width: 1.8 !important;
-
-    stroke-linecap: round !important;
-    stroke-linejoin: round !important;
-}
-
-
-/* Dashboard specifically */
-.nav-link[href="/"] > .nav-icon {
-    position: relative !important;
-
-    width: 20px !important;
-    min-width: 20px !important;
-
-    flex: 0 0 20px !important;
-
-    margin-right: 0 !important;
-
-    transform: none;
-}
-
-.nav-link[href="/"] > .nav-icon svg {
-    position: static !important;
-
-    width: 18px !important;
-    height: 18px !important;
-
-    transform: none !important;
-}
-
-
-/* Keep dashboard text completely separate */
-.nav-link[href="/"] > .nav-text,
-.nav-link[href="/"] > span:not(.nav-icon) {
-    position: static !important;
-
-    display: block !important;
-
-    flex: 1 1 auto !important;
-
-    width: auto !important;
-
-    min-width: 0 !important;
-
-    margin: 0 !important;
-    padding: 0 !important;
-
-    line-height: 1.2 !important;
-
-    font-size: 13px !important;
-
-    white-space: nowrap !important;
-
-    overflow: hidden !important;
-
-    text-overflow: ellipsis !important;
-}
-
-
-/* =========================================================
-   END
-   ========================================================= */
-   /* =========================================================
    ATTENDANCE PAGE
+   =========================================================
    ========================================================= */
 
 .attendance-page {
@@ -2154,7 +2169,7 @@ input:focus-visible {
 
 .attendance-table td {
     vertical-align: middle;
-}
+}b
 
 .roll-number,
 .class-name {
@@ -2180,9 +2195,6 @@ input:focus-visible {
     white-space: nowrap;
 }
 
-
-/* Hide actual radio buttons */
-
 .status-buttons input[type="radio"] {
     position: absolute;
 
@@ -2193,9 +2205,6 @@ input:focus-visible {
 
     pointer-events: none;
 }
-
-
-/* Common button */
 
 .status-btn {
     display: inline-flex;
@@ -2225,7 +2234,9 @@ input:focus-visible {
 }
 
 
-/* Present */
+/* =========================================================
+   PRESENT
+   ========================================================= */
 
 .present-btn {
     color: #58e0b0;
@@ -2251,7 +2262,9 @@ input:focus-visible {
 }
 
 
-/* Absent */
+/* =========================================================
+   ABSENT
+   ========================================================= */
 
 .absent-btn {
     color: #ff8097;
@@ -2277,7 +2290,9 @@ input:focus-visible {
 }
 
 
-/* Selected Present */
+/* =========================================================
+   SELECTED PRESENT
+   ========================================================= */
 
 .status-buttons
 input[value="Present"]:checked
@@ -2300,7 +2315,9 @@ input[value="Present"]:checked
 }
 
 
-/* Selected Absent */
+/* =========================================================
+   SELECTED ABSENT
+   ========================================================= */
 
 .status-buttons
 input[value="Absent"]:checked
@@ -2337,9 +2354,6 @@ input[value="Absent"]:checked
 
     margin-top: 18px;
 }
-
-
-/* Save button */
 
 .save-btn {
     display: inline-flex;
@@ -2399,7 +2413,9 @@ input[value="Absent"]:checked
 }
 
 
-/* View Results */
+/* =========================================================
+   VIEW RESULTS
+   ========================================================= */
 
 .results-btn {
     display: inline-flex;
@@ -2573,54 +2589,353 @@ input[value="Absent"]:checked
 }
 
 
+
 /* =========================================================
-   ATTENDANCE SIDEBAR ICON FIX
+   ATTENDANCE FILTER
    ========================================================= */
 
-/*
-   Prevent old emoji / text icons from changing size,
-   wrapping, or colliding with navigation text.
-*/
+.attendance-filter-panel {
+    margin-bottom: 20px;
+}
 
-.nav-link > span:first-child {
-    width: 20px;
-    min-width: 20px;
-    height: 20px;
+.attendance-filter-form {
+    display: grid;
 
+    grid-template-columns:
+        minmax(180px, 1fr)
+        minmax(180px, 1fr)
+        auto;
+
+    align-items: end;
+
+    gap: 16px;
+}
+
+.attendance-filter-form .form-group {
+    min-width: 0;
+}
+
+.attendance-filter-form .primary-btn {
+    min-height: 42px;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   ATTENDANCE RESULTS PAGE
+   ========================================================= */
+
+.results-page {
+    width: 100%;
+}
+
+.results-header {
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 25px;
+
+    margin-bottom: 28px;
+}
+
+.results-header h1 {
+    color: var(--text);
+
+    font-size: clamp(26px, 3vw, 34px);
+
+    line-height: 1.15;
+
+    letter-spacing: -1px;
+}
+
+.results-header .subtitle {
+    margin-top: 9px;
+}
+
+
+/* =========================================================
+   BACK TO ATTENDANCE BUTTON
+   ========================================================= */
+
+.results-back-btn {
     display: inline-flex;
 
     align-items: center;
     justify-content: center;
 
-    flex-shrink: 0;
+    min-height: 42px;
 
-    line-height: 1;
+    padding: 10px 16px;
 
-    font-size: 15px;
+    border-radius: 10px;
 
-    overflow: hidden;
-}
+    color: var(--text-soft);
 
-.nav-link {
+    background:
+        rgba(255,255,255,0.025);
+
+    border:
+        1px solid var(--border);
+
+    text-decoration: none;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
     white-space: nowrap;
+
+    transition:
+        transform 0.2s ease,
+        color 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-.nav-link > span:first-child + * {
-    min-width: 0;
+.results-back-btn:hover {
+    transform: translateY(-2px);
+
+    color: white;
+
+    background:
+        rgba(79,156,255,0.08);
+
+    border-color:
+        rgba(79,156,255,0.30);
+
+    box-shadow:
+        0 8px 22px rgba(79,156,255,0.08);
 }
 
 
 /* =========================================================
-   FINAL SIDEBAR SPACING
+   RESULTS PANEL
    ========================================================= */
 
-.sidebar nav .nav-link {
-    min-height: 44px;
-
-    padding-left: 15px;
-    padding-right: 12px;
+.results-panel {
+    margin-bottom: 20px;
 }
 
-.sidebar nav .nav-link > span:first-child {
-    margin-right: 0;
+.results-panel .panel-header {
+    margin-bottom: 18px;
 }
+
+
+/* =========================================================
+   RESULTS TABLE
+   ========================================================= */
+
+.results-table {
+    min-width: 900px;
+}
+
+.results-table th {
+    white-space: nowrap;
+}
+
+.results-table td {
+    vertical-align: middle;
+}
+
+.result-value {
+    color: var(--text-soft);
+
+    font-size: 11px;
+
+    font-weight: 600;
+}
+
+.result-number {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 30px;
+
+    color: var(--text-soft);
+
+    font-size: 11px;
+
+    font-weight: 700;
+}
+
+.present-number {
+    color: var(--green);
+}
+
+.absent-number {
+    color: var(--red);
+}
+
+
+/* =========================================================
+   ATTENDANCE RATE
+   ========================================================= */
+
+.attendance-rate {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 58px;
+
+    padding: 6px 10px;
+
+    border-radius: 999px;
+
+    font-size: 10px;
+
+    font-weight: 800;
+}
+
+.attendance-rate.good {
+    color: #58e0b0;
+
+    background:
+        rgba(53,214,160,0.10);
+
+    border:
+        1px solid rgba(53,214,160,0.20);
+}
+
+.attendance-rate.warning {
+    color: #ffc875;
+
+    background:
+        rgba(255,180,84,0.10);
+
+    border:
+        1px solid rgba(255,180,84,0.20);
+}
+
+.attendance-rate.danger {
+    color: #ff8097;
+
+    background:
+        rgba(255,99,127,0.10);
+
+    border:
+        1px solid rgba(255,99,127,0.20);
+}
+
+
+/* =========================================================
+   RESULTS EMPTY STATE
+   ========================================================= */
+
+.empty-results {
+    text-align: center;
+
+    padding: 65px 25px;
+}
+
+.empty-results-icon {
+    width: 62px;
+    height: 62px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 18px;
+
+    border-radius: 18px;
+
+    color: var(--green);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(53,214,160,0.14),
+            rgba(79,156,255,0.08)
+        );
+
+    border:
+        1px solid rgba(53,214,160,0.15);
+
+    font-size: 25px;
+
+    font-weight: 800;
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.20);
+}
+
+.empty-results h2 {
+    margin-bottom: 7px;
+
+    color: var(--text);
+
+    font-size: 18px;
+}
+
+.empty-results p {
+    margin-bottom: 20px;
+
+    color: var(--text-muted);
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   ATTENDANCE + RESULTS RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 850px) {
+
+    .attendance-filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .attendance-filter-form .primary-btn {
+        grid-column: 1 / -1;
+
+        justify-self: start;
+    }
+
+    .results-header {
+        flex-direction: column;
+    }
+
+    .results-back-btn {
+        align-self: flex-start;
+    }
+}
+
+
+@media (max-width: 650px) {
+
+    .attendance-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .attendance-filter-form .primary-btn {
+        grid-column: auto;
+
+        width: 100%;
+    }
+
+    .results-header h1 {
+        font-size: 25px;
+    }
+
+    .results-back-btn {
+        width: 100%;
+    }
+
+    .results-panel {
+        padding: 17px;
+    }
+}
+
+/* =========================================================
+   END OF EDUTRACK CSS
+   ========================================================= */

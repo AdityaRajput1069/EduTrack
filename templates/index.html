@@ -146,12 +146,12 @@
         <div>
 
             <p class="eyebrow">
-                Aditya x Shushant
+                ~Aditya
             </p>
 
 
             <h1>
-                Good morning, Teacher
+                Good morning,Teacher 🙌
                 <span class="title-icon">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
@@ -168,6 +168,10 @@
         </div>
 
 
+        <!-- ================================= -->
+        <!-- DYNAMIC DATE -->
+        <!-- ================================= -->
+
         <div class="date-box">
 
             <span class="date-icon">
@@ -182,12 +186,12 @@
 
             <div>
 
-                <strong>
-                    7 August 2026
+                <strong id="dashboard-date">
+                    Loading date...
                 </strong>
 
-                <small>
-                    Friday
+                <small id="dashboard-day">
+                    Loading...
                 </small>
 
             </div>
@@ -811,6 +815,57 @@
 
 
 </main>
+
+
+<!-- ================================= -->
+<!-- DYNAMIC DASHBOARD DATE -->
+<!-- ================================= -->
+
+<script>
+
+    function updateDashboardDate() {
+
+        const now = new Date();
+
+        const dateElement =
+            document.getElementById("dashboard-date");
+
+        const dayElement =
+            document.getElementById("dashboard-day");
+
+
+        const dateFormatter =
+            new Intl.DateTimeFormat(
+                "en-IN",
+                {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+
+
+        const dayFormatter =
+            new Intl.DateTimeFormat(
+                "en-IN",
+                {
+                    weekday: "long"
+                }
+            );
+
+
+        dateElement.textContent =
+            dateFormatter.format(now);
+
+        dayElement.textContent =
+            dayFormatter.format(now);
+
+    }
+
+
+    updateDashboardDate();
+
+</script>
 
 
 </body>

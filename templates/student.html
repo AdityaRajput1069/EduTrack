@@ -15,57 +15,270 @@
 
     <style>
 
-        /* =========================================
-           CLASS / SECTION CONTROLS
-           ========================================= */
+        /* =========================================================
+           STUDENT CLASS / SECTION CONTROLS
+           ========================================================= */
 
         .class-section-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
             gap: 18px;
+
+            width: 100%;
         }
 
-        .class-section-info {
-            margin-top: 8px;
-            font-size: 13px;
-            opacity: 0.65;
+
+        /* =========================================================
+           SELECT WRAPPER
+           ========================================================= */
+
+        .select-wrapper {
+            position: relative;
+
+            width: 100%;
         }
+
+
+        /* =========================================================
+           CUSTOM SELECT
+           ========================================================= */
 
         .form-select {
             width: 100%;
-            padding: 12px 14px;
-            border: 1px solid #d9dee8;
+
+            min-height: 43px;
+
+            padding: 11px 42px 11px 14px;
+
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+
+            border: 1px solid var(--border);
+
             border-radius: 10px;
-            background: white;
-            font-size: 14px;
+
             outline: none;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255,255,255,0.045),
+                    rgba(255,255,255,0.018)
+                );
+
+            color: var(--text);
+
+            font-family: inherit;
+
+            font-size: 12px;
+
+            font-weight: 500;
+
             cursor: pointer;
+
+            transition:
+                border-color 0.2s ease,
+                background 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.2s ease;
         }
+
+
+        .form-select:hover {
+            border-color:
+                rgba(79,156,255,0.25);
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(79,156,255,0.055),
+                    rgba(154,114,255,0.025)
+                );
+        }
+
 
         .form-select:focus {
-            border-color: #2563eb;
+            border-color:
+                rgba(79,156,255,0.55);
+
+            background:
+                rgba(79,156,255,0.045);
+
+            box-shadow:
+                0 0 0 3px rgba(79,156,255,0.08),
+                0 0 25px rgba(79,156,255,0.05);
         }
+
+
+        /* Dropdown options */
+
+        .form-select option {
+            background: #11192b;
+
+            color: #f4f7ff;
+
+            font-family: inherit;
+
+            font-size: 12px;
+        }
+
+
+        /* =========================================================
+           CUSTOM DROPDOWN ARROW
+           ========================================================= */
+
+        .select-wrapper::after {
+            content: "";
+
+            position: absolute;
+
+            top: 50%;
+            right: 15px;
+
+            width: 7px;
+            height: 7px;
+
+            border-right:
+                1.5px solid var(--text-muted);
+
+            border-bottom:
+                1.5px solid var(--text-muted);
+
+            transform:
+                translateY(-65%)
+                rotate(45deg);
+
+            pointer-events: none;
+
+            transition:
+                border-color 0.2s ease,
+                transform 0.2s ease;
+        }
+
+
+        .select-wrapper:focus-within::after {
+            border-color:
+                var(--blue-light);
+
+            transform:
+                translateY(-35%)
+                rotate(225deg);
+        }
+
+
+        /* =========================================================
+           DISABLED SECTION SELECT
+           ========================================================= */
+
+        .form-select:disabled {
+            cursor: not-allowed;
+
+            opacity: 0.5;
+
+            background:
+                rgba(255,255,255,0.018);
+
+            border-color:
+                rgba(255,255,255,0.05);
+        }
+
+
+        .form-select:disabled + .select-placeholder {
+            opacity: 0.45;
+        }
+
+
+        /* =========================================================
+           CLASS / SECTION HELPER TEXT
+           ========================================================= */
+
+        .class-section-info {
+            margin-top: 7px;
+
+            color: var(--text-muted);
+
+            font-size: 9px;
+
+            line-height: 1.4;
+        }
+
+
+        /* =========================================================
+           CLASS + SECTION BADGES
+           ========================================================= */
+
+        .class-badge,
+        .section-badge {
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            padding: 6px 9px;
+
+            border-radius: 8px;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+            white-space: nowrap;
+        }
+
 
         .class-badge {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 8px;
-            background: #eef4ff;
-            color: #2563eb;
-            font-size: 13px;
-            font-weight: 600;
+            color: #8ec3ff;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(79,156,255,0.13),
+                    rgba(79,156,255,0.05)
+                );
+
+            border:
+                1px solid rgba(79,156,255,0.18);
         }
 
+
         .section-badge {
-            display: inline-block;
-            margin-left: 6px;
-            padding: 6px 10px;
-            border-radius: 8px;
-            background: #f1f5f9;
-            color: #475569;
-            font-size: 13px;
-            font-weight: 600;
+            margin-left: 5px;
+
+            color: #b7a0ff;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(154,114,255,0.13),
+                    rgba(154,114,255,0.05)
+                );
+
+            border:
+                1px solid rgba(154,114,255,0.18);
         }
+
+
+        /* =========================================================
+           STUDENT FORM
+           ========================================================= */
+
+        .student-form-panel {
+            overflow: visible;
+        }
+
+
+        .student-form {
+            position: relative;
+        }
+
+
+        /* =========================================================
+           RESPONSIVE
+           ========================================================= */
 
         @media (max-width: 700px) {
 
@@ -83,9 +296,9 @@
 <body>
 
 
-<!-- =========================================
+<!-- =========================================================
      SIDEBAR
-     ========================================= -->
+     ========================================================= -->
 
 <aside class="sidebar">
 
@@ -111,34 +324,111 @@
 
     <nav>
 
+
+        <!-- DASHBOARD -->
+
         <a href="/" class="nav-link">
 
-            <span>⌂</span>
+            <span class="nav-icon">
 
-            Dashboard
+                <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+
+                    <path
+                        d="M3 10.5L12 3l9 7.5"
+                    />
+
+                    <path
+                        d="M5 9.5V21h14V9.5"
+                    />
+
+                    <path
+                        d="M9 21v-6h6v6"
+                    />
+
+                </svg>
+
+            </span>
+
+            <span class="nav-text">
+                Dashboard
+            </span>
 
         </a>
 
+
+        <!-- STUDENTS -->
 
         <a href="/student" class="nav-link active">
 
-            <span>👨‍🎓</span>
+            <span class="nav-icon">
 
-            Students
+                <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+
+                    <circle
+                        cx="9"
+                        cy="8"
+                        r="3"
+                    />
+
+                    <path
+                        d="M3.5 20c.5-3.5 2.3-5.5 5.5-5.5s5 2 5.5 5.5"
+                    />
+
+                    <path
+                        d="M16 5.5c1.7.3 3 1.7 3 3.5s-1.3 3.2-3 3.5"
+                    />
+
+                    <path
+                        d="M16 14.5c2.5.3 4.2 2.1 4.5 5"
+                    />
+
+                </svg>
+
+            </span>
+
+            <span class="nav-text">
+                Students
+            </span>
 
         </a>
 
+
+        <!-- ATTENDANCE -->
 
         <a href="/attendance" class="nav-link">
 
-            <span>✓</span>
+            <span class="nav-icon">
 
-            Attendance
+                <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+
+                    <path
+                        d="M5 12.5l4 4L19 6.5"
+                    />
+
+                </svg>
+
+            </span>
+
+            <span class="nav-text">
+                Attendance
+            </span>
 
         </a>
 
+
     </nav>
 
+
+    <!-- SIDEBAR BOTTOM -->
 
     <div class="sidebar-bottom">
 
@@ -164,20 +454,21 @@
 
     </div>
 
+
 </aside>
 
 
 
-<!-- =========================================
+<!-- =========================================================
      MAIN CONTENT
-     ========================================= -->
+     ========================================================= -->
 
 <main class="main">
 
 
-    <!-- =========================================
+    <!-- =====================================================
          HEADER
-         ========================================= -->
+         ===================================================== -->
 
     <header class="topbar">
 
@@ -198,8 +489,10 @@
         </div>
 
 
-        <a href="#add-student"
-           class="primary-btn">
+        <a
+            href="#add-student"
+            class="primary-btn"
+        >
 
             + Add Student
 
@@ -209,9 +502,9 @@
 
 
 
-    <!-- =========================================
+    <!-- =====================================================
          STUDENTS TABLE
-         ========================================= -->
+         ===================================================== -->
 
     <section class="panel">
 
@@ -232,7 +525,9 @@
 
 
             <span class="attendance-count">
+
                 {{ students|length }} Students
+
             </span>
 
         </div>
@@ -275,6 +570,7 @@
 
 
                 {% for student in students %}
+
 
                     <tr>
 
@@ -321,7 +617,9 @@
 
                         <td>
 
+
                             {% if student['class_label'] %}
+
 
                                 <span class="class-badge">
 
@@ -329,7 +627,9 @@
 
                                 </span>
 
+
                                 {% if student['section_label'] %}
+
 
                                     <span class="section-badge">
 
@@ -337,9 +637,12 @@
 
                                     </span>
 
+
                                 {% endif %}
 
+
                             {% else %}
+
 
                                 <span class="class-badge">
 
@@ -347,7 +650,9 @@
 
                                 </span>
 
+
                             {% endif %}
+
 
                         </td>
 
@@ -368,8 +673,6 @@
                             <div class="student-actions">
 
 
-                                <!-- EDIT -->
-
                                 <a
                                     href="/edit-student/{{ student['id'] }}"
                                     class="edit-btn"
@@ -379,8 +682,6 @@
 
                                 </a>
 
-
-                                <!-- DELETE -->
 
                                 <a
                                     href="/delete-student/{{ student['id'] }}"
@@ -403,6 +704,7 @@
 
                 {% else %}
 
+
                     <tr>
 
                         <td colspan="5">
@@ -423,6 +725,7 @@
 
                     </tr>
 
+
                 {% endfor %}
 
 
@@ -436,9 +739,9 @@
 
 
 
-    <!-- =========================================
+    <!-- =====================================================
          ADD STUDENT
-         ========================================= -->
+         ===================================================== -->
 
     <section
         class="panel student-form-panel"
@@ -507,7 +810,10 @@
             </div>
 
 
-            <!-- CLASS + SECTION -->
+
+            <!-- =================================================
+                 CLASS + SECTION
+                 ================================================= -->
 
             <div class="class-section-grid">
 
@@ -520,36 +826,49 @@
                         Class
                     </label>
 
-                    <select
-                        name="class_id"
-                        id="class-select"
-                        class="form-select"
-                        required
-                    >
 
-                        <option value="">
-                            Select Class
-                        </option>
+                    <div class="select-wrapper">
 
-                        {% for class_item in classes %}
+                        <select
+                            name="class_id"
+                            id="class-select"
+                            class="form-select"
+                            required
+                        >
 
-                            <option
-                                value="{{ class_item['id'] }}"
-                            >
-
-                                Class {{ class_item['class_name'] }}
-
+                            <option value="">
+                                Select Class
                             </option>
 
-                        {% endfor %}
 
-                    </select>
+                            {% for class_item in classes %}
+
+
+                                <option
+                                    value="{{ class_item['id'] }}"
+                                >
+
+                                    Class {{ class_item['class_name'] }}
+
+                                </option>
+
+
+                            {% endfor %}
+
+
+                        </select>
+
+                    </div>
+
 
                     <div class="class-section-info">
-                        Choose the student's class first.
+
+                        Select the class first to load its sections.
+
                     </div>
 
                 </div>
+
 
 
                 <!-- SECTION -->
@@ -560,27 +879,40 @@
                         Section
                     </label>
 
-                    <select
-                        name="section_id"
-                        id="section-select"
-                        class="form-select"
-                        required
+
+                    <div class="select-wrapper">
+
+                        <select
+                            name="section_id"
+                            id="section-select"
+                            class="form-select"
+                            required
+                            disabled
+                        >
+
+                            <option value="">
+                                Select Section
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div
+                        class="class-section-info"
+                        id="section-info"
                     >
 
-                        <option value="">
-                            Select Section
-                        </option>
+                        Select a class to view available sections.
 
-                    </select>
-
-                    <div class="class-section-info">
-                        Sections will appear after selecting a class.
                     </div>
 
                 </div>
 
 
             </div>
+
 
 
             <!-- EMAIL -->
@@ -598,6 +930,7 @@
                 >
 
             </div>
+
 
 
             <!-- SUBMIT -->
@@ -621,85 +954,174 @@
 
 
 
-<!-- =========================================
+<!-- =========================================================
      CLASS → SECTION JAVASCRIPT
-     ========================================= -->
+     ========================================================= -->
 
 <script>
 
+
     const classSelect =
         document.getElementById("class-select");
+
 
     const sectionSelect =
         document.getElementById("section-select");
 
 
+    const sectionInfo =
+        document.getElementById("section-info");
+
+
+
+    /* =========================================================
+       CLASS DATA FROM FLASK / JINJA
+       ========================================================= */
+
     const classData = {
+
 
         {% for class_item in classes %}
 
+
         "{{ class_item['id'] }}": [
+
 
             {% for section in class_item['sections'] %}
 
+
             {
+
                 id: "{{ section['id'] }}",
+
                 name: "{{ section['section_name'] }}"
+
             }
+
 
             {% if not loop.last %},{% endif %}
 
+
             {% endfor %}
+
 
         ]
 
+
         {% if not loop.last %},{% endif %}
+
 
         {% endfor %}
 
+
     };
 
+
+
+    /* =========================================================
+       CLASS CHANGE
+       ========================================================= */
 
     classSelect.addEventListener(
         "change",
         function () {
 
+
             const selectedClass =
                 this.value;
 
+
+            /* Reset section */
 
             sectionSelect.innerHTML =
                 '<option value="">Select Section</option>';
 
 
+            sectionSelect.value = "";
+
+
+            /* No class selected */
+
             if (!selectedClass) {
+
+
+                sectionSelect.disabled =
+                    true;
+
+
+                sectionInfo.textContent =
+                    "Select a class to view available sections.";
+
+
                 return;
+
             }
 
+
+
+            /* Get sections */
 
             const sections =
                 classData[selectedClass] || [];
 
 
+
+            /* Enable section */
+
+            sectionSelect.disabled =
+                sections.length === 0;
+
+
+
+            /* Update helper text */
+
+            if (sections.length === 0) {
+
+
+                sectionInfo.textContent =
+                    "No sections are available for this class.";
+
+
+                return;
+
+            }
+
+
+            sectionInfo.textContent =
+                "Select the student's section.";
+
+
+
+            /* Add sections */
+
             sections.forEach(
                 function (section) {
+
 
                     const option =
                         document.createElement("option");
 
+
                     option.value =
                         section.id;
+
 
                     option.textContent =
                         "Section " + section.name;
 
-                    sectionSelect.appendChild(option);
+
+                    sectionSelect.appendChild(
+                        option
+                    );
+
 
                 }
             );
 
+
         }
     );
+
 
 </script>
 

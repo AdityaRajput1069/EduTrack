@@ -69,17 +69,34 @@ def home():
     connection = get_db_connection()
 
 
-    students = connection.execute(
+    # -----------------------------------------
+    # CURRENT DATE
+    # -----------------------------------------
+
+    today = date.today()
+
+    today_iso = today.isoformat()
+
+    display_date = today.strftime("%d %B %Y")
+
+    day_name = today.strftime("%A")
+
+
+    # -----------------------------------------
+    # TOTAL STUDENTS
+    # -----------------------------------------
+
+    total_students = connection.execute(
         """
-        SELECT *
+        SELECT COUNT(*)
         FROM students
-        ORDER BY name
         """
-    ).fetchall()
+    ).fetchone()[0]
 
 
-    today = date.today().isoformat()
-
+    # -----------------------------------------
+    # PRESENT TODAY
+    # -----------------------------------------
 
     present_today = connection.execute(
         """
@@ -88,9 +105,13 @@ def home():
         WHERE date = ?
         AND status = 'Present'
         """,
-        (today,)
+        (today_iso,)
     ).fetchone()[0]
 
+
+    # -----------------------------------------
+    # ABSENT TODAY
+    # -----------------------------------------
 
     absent_today = connection.execute(
         """
@@ -99,17 +120,35 @@ def home():
         WHERE date = ?
         AND status = 'Absent'
         """,
-        (today,)
+        (today_iso,)
     ).fetchone()[0]
 
 
-    total_students = len(students)
+    # -----------------------------------------
+    # MARKED TODAY
+    # -----------------------------------------
+
+    marked_today = connection.execute(
+        """
+        SELECT COUNT(*)
+        FROM attendance
+        WHERE date = ?
+        """,
+        (today_iso,)
+    ).fetchone()[0]
 
 
-    if total_students > 0:
+    # -----------------------------------------
+    # TODAY'S ATTENDANCE PERCENTAGE
+    #
+    # Only students whose attendance has actually
+    # been marked are included.
+    # -----------------------------------------
+
+    if marked_today > 0:
 
         attendance_percentage = round(
-            (present_today / total_students) * 100,
+            (present_today / marked_today) * 100,
             1
         )
 
@@ -118,13 +157,278 @@ def home():
         attendance_percentage = 0
 
 
+    # -----------------------------------------
+    # CLASS / SECTION ATTENDANCE OVERVIEW
+    # -----------------------------------------
+
+    class_rows = connection.execute(
+        """
+        SELECT
+
+            classes.class_name AS class_name,
+
+            sections.section_name AS section_name,
+
+            COUNT(students.id) AS total_students,
+
+            COUNT(
+                CASE
+                    WHEN attendance.status = 'Present'
+                    THEN 1
+                END
+            ) AS present_students,
+
+            COUNT(
+                CASE
+                    WHEN attendance.status = 'Absent'
+                    THEN 1
+                END
+            ) AS absent_students
+
+        FROM sections
+
+        LEFT JOIN classes
+            ON sections.class_id = classes.id
+
+        LEFT JOIN students
+            ON students.section_id = sections.id
+
+        LEFT JOIN attendance
+            ON attendance.student_id = students.id
+            AND attendance.date = ?
+
+        GROUP BY
+            classes.id,
+            sections.id
+
+        ORDER BY
+            CAST(classes.class_name AS INTEGER),
+            sections.section_name
+        """,
+        (today_iso,)
+    ).fetchall()
+
+
+    class_attendance = []
+
+
+    for row in class_rows:
+
+        total = row["total_students"] or 0
+
+        present = row["present_students"] or 0
+
+        absent = row["absent_students"] or 0
+
+
+        if total > 0:
+
+            percentage = round(
+                (present / total) * 100
+            )
+
+        else:
+
+            percentage = 0
+
+
+        class_attendance.append({
+
+            "class_name":
+                f'{row["class_name"]}-{row["section_name"]}',
+
+            "total_students":
+                total,
+
+            "present_students":
+                present,
+
+            "absent_students":
+                absent,
+
+            "percentage":
+                percentage
+
+        })
+
+
+    # -----------------------------------------
+    # LOW ATTENDANCE STUDENTS
+    # -----------------------------------------
+
+    students = connection.execute(
+        """
+        SELECT
+
+            students.*,
+
+            classes.class_name AS class_label,
+
+            sections.section_name AS section_label
+
+        FROM students
+
+        LEFT JOIN sections
+            ON students.section_id = sections.id
+
+        LEFT JOIN classes
+            ON sections.class_id = classes.id
+
+        ORDER BY students.name
+        """
+    ).fetchall()
+
+
+    low_attendance_students = []
+
+
+    for student in students:
+
+        total_days = connection.execute(
+            """
+            SELECT COUNT(*)
+            FROM attendance
+            WHERE student_id = ?
+            """,
+            (student["id"],)
+        ).fetchone()[0]
+
+
+        present_days = connection.execute(
+            """
+            SELECT COUNT(*)
+            FROM attendance
+            WHERE student_id = ?
+            AND status = 'Present'
+            """,
+            (student["id"],)
+        ).fetchone()[0]
+
+
+        absent_days = connection.execute(
+            """
+            SELECT COUNT(*)
+            FROM attendance
+            WHERE student_id = ?
+            AND status = 'Absent'
+            """,
+            (student["id"],)
+        ).fetchone()[0]
+
+
+        # Students with no attendance history
+        # should not appear as low-attendance students.
+
+        if total_days == 0:
+            continue
+
+
+        attendance_rate = round(
+            (present_days / total_days) * 100,
+            1
+        )
+
+
+        if attendance_rate < 75:
+
+            if attendance_rate < 60:
+                status = "Low"
+                status_class = "danger"
+
+            else:
+                status = "Watch"
+                status_class = "warning"
+
+
+            if (
+                student["class_label"]
+                and student["section_label"]
+            ):
+
+                display_class = (
+                    f'{student["class_label"]}-'
+                    f'{student["section_label"]}'
+                )
+
+            else:
+
+                display_class = student["class_name"]
+
+
+            # Create initials
+
+            name_parts = student["name"].split()
+
+            if len(name_parts) >= 2:
+
+                initials = (
+                    name_parts[0][0]
+                    +
+                    name_parts[-1][0]
+                ).upper()
+
+            else:
+
+                initials = student["name"][:2].upper()
+
+
+            low_attendance_students.append({
+
+                "id":
+                    student["id"],
+
+                "name":
+                    student["name"],
+
+                "roll_number":
+                    student["roll_number"],
+
+                "class_name":
+                    display_class,
+
+                "attendance_rate":
+                    attendance_rate,
+
+                "status":
+                    status,
+
+                "status_class":
+                    status_class,
+
+                "initials":
+                    initials
+
+            })
+
+
+    # Sort lowest attendance first
+
+    low_attendance_students.sort(
+        key=lambda student:
+            student["attendance_rate"]
+    )
+
+
+    # Only show the first few on dashboard
+
+    low_attendance_students = \
+        low_attendance_students[:5]
+
+
+    # -----------------------------------------
+    # CLOSE DATABASE
+    # -----------------------------------------
+
     connection.close()
 
 
-    return render_template(
-        "index.html",
+    # -----------------------------------------
+    # SEND DATA TO DASHBOARD
+    # -----------------------------------------
 
-        students=students,
+    return render_template(
+
+        "index.html",
 
         total_students=total_students,
 
@@ -132,7 +436,19 @@ def home():
 
         absent_today=absent_today,
 
-        attendance_percentage=attendance_percentage
+        marked_today=marked_today,
+
+        attendance_percentage=attendance_percentage,
+
+        display_date=display_date,
+
+        day_name=day_name,
+
+        class_attendance=class_attendance,
+
+        low_attendance_students=
+            low_attendance_students
+
     )
 
 
@@ -342,42 +658,21 @@ def edit_student(student_id):
 
     connection = get_db_connection()
 
+
     student = connection.execute(
         """
         SELECT
+
             students.*,
+
             sections.class_id
+
         FROM students
+
         LEFT JOIN sections
             ON students.section_id = sections.id
+
         WHERE students.id = ?
-        """,
-        (student_id,)
-    ).fetchone()
-
-    classes = get_classes_with_sections(connection)
-
-    connection.close()
-
-    if student is None:
-        return "Student not found", 404
-
-    return render_template(
-        "edit_student.html",
-        student=student,
-        classes=classes
-    )
-
-def edit_student(student_id):
-
-    connection = get_db_connection()
-
-
-    student = connection.execute(
-        """
-        SELECT *
-        FROM students
-        WHERE id = ?
         """,
         (student_id,)
     ).fetchone()
@@ -397,11 +692,13 @@ def edit_student(student_id):
 
 
     return render_template(
+
         "edit_student.html",
 
         student=student,
 
         classes=classes
+
     )
 
 
@@ -990,3 +1287,5 @@ if __name__ == "__main__":
     app.run(
         debug=True
     )
+
+    

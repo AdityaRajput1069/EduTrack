@@ -13,6 +13,173 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
+    <style>
+
+        /* =========================================
+           EDIT STUDENT SELECTS
+           ========================================= */
+
+        .edit-form-select {
+            width: 100%;
+
+            padding: 12px 14px;
+
+            border: 1px solid var(--border);
+
+            border-radius: 10px;
+
+            background:
+                rgba(255, 255, 255, 0.035);
+
+            color: var(--text);
+
+            font-family: inherit;
+
+            font-size: 12px;
+
+            outline: none;
+
+            cursor: pointer;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+        }
+
+
+        .edit-form-select:focus {
+
+            border-color:
+                rgba(79, 156, 255, 0.55);
+
+            background:
+                rgba(79, 156, 255, 0.035);
+
+            box-shadow:
+                0 0 0 3px rgba(79, 156, 255, 0.08),
+                0 0 25px rgba(79, 156, 255, 0.05);
+
+        }
+
+
+        .edit-form-select option {
+
+            background: #11192b;
+
+            color: var(--text);
+
+        }
+
+
+        .edit-form-select:disabled {
+
+            opacity: 0.5;
+
+            cursor: not-allowed;
+
+        }
+
+
+        /* =========================================
+           EDIT FORM ACTIONS
+           ========================================= */
+
+        .student-form-actions {
+
+            grid-column: 1 / -1;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            margin-top: 4px;
+
+        }
+
+
+        .secondary-btn {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            min-height: 40px;
+
+            padding: 10px 17px;
+
+            border-radius: 10px;
+
+            color: var(--text-soft);
+
+            background:
+                rgba(255, 255, 255, 0.025);
+
+            border:
+                1px solid var(--border);
+
+            text-decoration: none;
+
+            font-family: inherit;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            transition:
+                transform 0.2s ease,
+                color 0.2s ease,
+                background 0.2s ease,
+                border-color 0.2s ease;
+
+        }
+
+
+        .secondary-btn:hover {
+
+            transform: translateY(-2px);
+
+            color: white;
+
+            background:
+                rgba(79, 156, 255, 0.08);
+
+            border-color:
+                rgba(79, 156, 255, 0.30);
+
+        }
+
+
+        @media (max-width: 650px) {
+
+            .student-form-actions {
+
+                grid-column: auto;
+
+                flex-direction: column;
+
+                align-items: stretch;
+
+            }
+
+            .student-form-actions
+            .primary-btn,
+
+            .student-form-actions
+            .secondary-btn {
+
+                width: 100%;
+
+            }
+
+        }
+
+    </style>
+
 </head>
 
 
@@ -113,7 +280,7 @@
         <div>
 
             <p class="eyebrow">
-                EDUTRACK
+                STUDENT MANAGEMENT
             </p>
 
             <h1>
@@ -219,6 +386,7 @@
                 <select
                     name="class_id"
                     id="class_id"
+                    class="edit-form-select"
                     required
                 >
 
@@ -227,16 +395,16 @@
                     </option>
 
 
-                    {% for class in classes %}
+                    {% for class_item in classes %}
 
                         <option
-                            value="{{ class['id'] }}"
-                            {% if student['section_id'] and class['id'] == student['section_id'] %}
+                            value="{{ class_item['id'] }}"
+                            {% if student['section_id'] and class_item['id'] == student['class_id'] %}
                             selected
                             {% endif %}
                         >
 
-                            Class {{ class['class_name'] }}
+                            Class {{ class_item['class_name'] }}
 
                         </option>
 
@@ -261,6 +429,7 @@
                 <select
                     name="section_id"
                     id="section_id"
+                    class="edit-form-select"
                     required
                 >
 
@@ -269,13 +438,13 @@
                     </option>
 
 
-                    {% for class in classes %}
+                    {% for class_item in classes %}
 
-                        {% for section in class['sections'] %}
+                        {% for section in class_item['sections'] %}
 
                             <option
                                 value="{{ section['id'] }}"
-                                data-class-id="{{ class['id'] }}"
+                                data-class-id="{{ class_item['id'] }}"
                                 {% if student['section_id'] == section['id'] %}
                                 selected
                                 {% endif %}
@@ -405,9 +574,6 @@
         });
 
 
-        // If currently selected section does not
-        // belong to the selected class, reset it.
-
         const selectedOption =
             sectionSelect.options[
                 sectionSelect.selectedIndex
@@ -416,6 +582,7 @@
 
         if (
             selectedOption &&
+            selectedOption.value !== "" &&
             selectedOption.getAttribute("data-class-id")
             !== selectedClass
         ) {
@@ -432,8 +599,6 @@
         updateSections
     );
 
-
-    // Run once when page loads
 
     updateSections();
 
