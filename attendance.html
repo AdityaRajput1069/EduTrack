@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance | EduTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<!-- ========================================= -->
+<!-- SIDEBAR -->
+<!-- ========================================= -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            E
+        </div>
+
+        <div>
+            <h2>EduTrack</h2>
+
+            <span>
+                Smart Attendance
+            </span>
+        </div>
+
+    </div>
+
+
+    <nav>
+
+        <a href="/" class="nav-link">
+            <span>⌂</span>
+            Dashboard
+        </a>
+
+
+        <a href="/student" class="nav-link">
+            <span>👨‍🎓</span>
+            Students
+        </a>
+
+
+        <a href="/attendance" class="nav-link active">
+            <span>✓</span>
+            Attendance
+        </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <div class="school-mini">
+
+            <div class="school-avatar">
+                S
+            </div>
+
+            <div>
+
+                <strong>
+                    Virendra Swaroop Group of Institutions
+                </strong>
+
+                <small>
+                    Administrator
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</aside>
+
+
+
+<!-- ========================================= -->
+<!-- MAIN -->
+<!-- ========================================= -->
+
+<main class="main">
+
+    <div class="attendance-page">
+
+
+        <!-- ========================================= -->
+        <!-- HEADER -->
+        <!-- ========================================= -->
+
+        <header class="attendance-header">
+
+            <div>
+
+                <p class="eyebrow">
+                    STUDENT MANAGEMENT
+                </p>
+
+                <h1>
+                    Take Attendance
+                </h1>
+
+                <p class="subtitle">
+                    Select a class and section to take attendance.
+                </p>
+
+            </div>
+
+
+            <div class="attendance-date">
+
+                <span>
+                    📅
+                </span>
+
+                <div>
+
+                    <strong>
+                        {{ today }}
+                    </strong>
+
+                    <small>
+                        Today's Attendance
+                    </small>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- ========================================= -->
+        <!-- CLASS / SECTION FILTER -->
+        <!-- ========================================= -->
+
+        <section class="panel attendance-filter-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h3>
+                        Select Class
+                    </h3>
+
+                    <p>
+                        Choose the class and section for today's attendance.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <form
+                action="/attendance"
+                method="GET"
+                class="attendance-filter-form"
+            >
+
+
+                <!-- CLASS -->
+
+                <div class="form-group">
+
+                    <label for="class-select">
+                        Class
+                    </label>
+
+                    <select
+                        id="class-select"
+                        name="class_id"
+                        class="form-select"
+                        required
+                    >
+
+                        <option value="">
+                            Select Class
+                        </option>
+
+
+                        {% for class in classes %}
+
+                        <option
+                            value="{{ class['id'] }}"
+                            {% if selected_class_id|string == class['id']|string %}
+                            selected
+                            {% endif %}
+                        >
+
+                            {{ class['class_name'] }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+
+                <!-- SECTION -->
+
+                <div class="form-group">
+
+                    <label for="section-select">
+                        Section
+                    </label>
+
+                    <select
+                        id="section-select"
+                        name="section_id"
+                        class="form-select"
+                        required
+                    >
+
+                        <option value="">
+                            Select Section
+                        </option>
+
+
+                        {% for class in classes %}
+
+                            {% for section in class['sections'] %}
+
+                            <option
+                                value="{{ section['id'] }}"
+                                data-class="{{ class['id'] }}"
+                                {% if selected_section_id|string == section['id']|string %}
+                                selected
+                                {% endif %}
+                            >
+
+                                {{ section['section_name'] }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="primary-btn"
+                >
+
+                    Load Students
+
+                </button>
+
+            </form>
+
+        </section>
+
+
+
+        <!-- ========================================= -->
+        <!-- ATTENDANCE TABLE -->
+        <!-- ========================================= -->
+
+        {% if students %}
+
+        <form
+            action="/save-attendance"
+            method="POST"
+        >
+
+            <input
+                type="hidden"
+                name="date"
+                value="{{ today }}"
+            >
+
+
+            <div class="panel attendance-panel">
+
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <h3>
+                            Student Attendance
+                        </h3>
+
+                        <p>
+                            Mark each student's attendance status.
+                        </p>
+
+                    </div>
+
+
+                    <span class="attendance-count">
+                        {{ students|length }} Students
+                    </span>
+
+                </div>
+
+
+
+                <!-- TABLE -->
+
+                <div class="table-wrapper">
+
+                    <table class="attendance-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Student
+                                </th>
+
+                                <th>
+                                    Roll Number
+                                </th>
+
+                                <th>
+                                    Class
+                                </th>
+
+                                <th>
+                                    Attendance
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+
+                        {% for student in students %}
+
+                            {% set current_status =
+                                attendance_map.get(student['id'], '') %}
+
+
+                            <tr>
+
+
+                                <!-- STUDENT -->
+
+                                <td>
+
+                                    <div class="student-cell">
+
+                                        <div class="avatar">
+
+                                            {{ student['name'][0]|upper }}
+
+                                        </div>
+
+                                        <div>
+
+                                            <strong>
+                                                {{ student['name'] }}
+                                            </strong>
+
+                                            <small>
+                                                Student ID {{ student['id'] }}
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+
+                                <!-- ROLL NUMBER -->
+
+                                <td>
+
+                                    <span class="roll-number">
+                                        {{ student['roll_number'] }}
+                                    </span>
+
+                                </td>
+
+
+
+                                <!-- CLASS -->
+
+                                <td>
+
+                                    <span class="class-name">
+
+                                        {% if student['class_label'] and student['section_name'] %}
+
+                                            {{ student['class_label'] }}-{{ student['section_name'] }}
+
+                                        {% else %}
+
+                                            {{ student['class_name'] }}
+
+                                        {% endif %}
+
+                                    </span>
+
+                                </td>
+
+
+
+                                <!-- ATTENDANCE -->
+
+                                <td>
+
+                                    <div class="status-buttons">
+
+
+                                        <!-- PRESENT -->
+
+                                        <input
+                                            type="radio"
+                                            id="present-{{ student['id'] }}"
+                                            name="status_{{ student['id'] }}"
+                                            value="Present"
+
+                                            {% if current_status == 'Present' %}
+                                            checked
+                                            {% endif %}
+                                        >
+
+                                        <label
+                                            for="present-{{ student['id'] }}"
+                                            class="status-btn present-btn"
+                                        >
+
+                                            ✓ Present
+
+                                        </label>
+
+
+
+                                        <!-- ABSENT -->
+
+                                        <input
+                                            type="radio"
+                                            id="absent-{{ student['id'] }}"
+                                            name="status_{{ student['id'] }}"
+                                            value="Absent"
+
+                                            {% if current_status == 'Absent' %}
+                                            checked
+                                            {% endif %}
+                                        >
+
+                                        <label
+                                            for="absent-{{ student['id'] }}"
+                                            class="status-btn absent-btn"
+                                        >
+
+                                            × Absent
+
+                                        </label>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ========================================= -->
+            <!-- SAVE / RESULTS -->
+            <!-- ========================================= -->
+
+            <div class="save-area">
+
+                <button
+                    type="submit"
+                    class="save-btn"
+                >
+
+                    ✓ Save Attendance
+
+                </button>
+
+
+                <a
+                    href="/attendance-results"
+                    class="results-btn"
+                >
+
+                    View Results →
+
+                </a>
+
+            </div>
+
+        </form>
+
+
+        {% elif selected_class_id or selected_section_id %}
+
+
+        <!-- ========================================= -->
+        <!-- NO STUDENTS IN SELECTED CLASS -->
+        <!-- ========================================= -->
+
+        <div class="panel empty-attendance">
+
+            <div class="empty-icon">
+                👨‍🎓
+            </div>
+
+            <h2>
+                No Students Found
+            </h2>
+
+            <p>
+                There are no students registered in this class and section yet.
+            </p>
+
+            <a
+                href="/student"
+                class="primary-btn"
+            >
+                Add Students
+            </a>
+
+        </div>
+
+
+        {% else %}
+
+
+        <!-- ========================================= -->
+        <!-- INITIAL STATE -->
+        <!-- ========================================= -->
+
+        <div class="panel empty-attendance">
+
+            <div class="empty-icon">
+                📋
+            </div>
+
+            <h2>
+                Select a Class and Section
+            </h2>
+
+            <p>
+                Choose a class and section above to load the students.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+
+    </div>
+
+</main>
+
+
+
+<!-- ========================================= -->
+<!-- SECTION FILTER SCRIPT -->
+<!-- ========================================= -->
+
+<script>
+
+    const classSelect =
+        document.getElementById("class-select");
+
+    const sectionSelect =
+        document.getElementById("section-select");
+
+
+    function filterSections() {
+
+        const selectedClass =
+            classSelect.value;
+
+
+        const options =
+            sectionSelect.querySelectorAll("option");
+
+
+        options.forEach(function(option) {
+
+            if (option.value === "") {
+
+                option.style.display = "block";
+
+                return;
+
+            }
+
+
+            if (
+                !selectedClass ||
+                option.dataset.class === selectedClass
+            ) {
+
+                option.style.display = "block";
+
+            } else {
+
+                option.style.display = "none";
+
+            }
+
+        });
+
+
+        const currentOption =
+            sectionSelect.options[
+                sectionSelect.selectedIndex
+            ];
+
+
+        if (
+            currentOption &&
+            currentOption.dataset.class &&
+            currentOption.dataset.class !== selectedClass
+        ) {
+
+            sectionSelect.value = "";
+
+        }
+
+    }
+
+
+    classSelect.addEventListener(
+        "change",
+        filterSections
+    );
+
+
+    filterSections();
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Results | EduTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     SIDEBAR
+     ========================================================= -->
+
+<aside class="sidebar">
+
+    <!-- LOGO -->
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            E
+        </div>
+
+        <div>
+
+            <h2>EduTrack</h2>
+
+            <span>
+                Smart Attendance
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <a href="/"
+           class="nav-link">
+
+            <span>⌂</span>
+
+            Dashboard
+
+        </a>
+
+
+        <a href="/student"
+           class="nav-link">
+
+            <span>👨‍🎓</span>
+
+            Students
+
+        </a>
+
+
+        <a href="/attendance"
+           class="nav-link active">
+
+            <span>✓</span>
+
+            Attendance
+
+        </a>
+
+    </nav>
+
+
+    <!-- SIDEBAR BOTTOM -->
+
+    <div class="sidebar-bottom">
+
+        <div class="school-mini">
+
+            <div class="school-avatar">
+                S
+            </div>
+
+            <div>
+
+                <strong>
+                    Virendra Swaroop Group of Institutions
+                </strong>
+
+                <small>
+                    Administrator
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</aside>
+
+
+
+<!-- =========================================================
+     MAIN
+     ========================================================= -->
+
+<main class="main">
+
+    <div class="results-page">
+
+
+        <!-- =================================================
+             HEADER
+             ================================================= -->
+
+        <header class="results-header">
+
+            <div>
+
+                <p class="eyebrow">
+                    ATTENDANCE MANAGEMENT
+                </p>
+
+                <h1>
+                    Attendance Results
+                </h1>
+
+                <p class="subtitle">
+                    Overall attendance performance of students.
+                </p>
+
+            </div>
+
+
+            <a
+                href="/attendance"
+                class="results-back-btn"
+            >
+                ← Take Attendance
+            </a>
+
+        </header>
+
+
+
+        <!-- =================================================
+             RESULTS
+             ================================================= -->
+
+        {% if results %}
+
+        <div class="panel results-panel">
+
+
+            <!-- PANEL HEADER -->
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h3>
+                        Student Performance
+                    </h3>
+
+                    <p>
+                        Attendance summary for all registered students.
+                    </p>
+
+                </div>
+
+
+                <span class="attendance-count">
+                    {{ results|length }} Students
+                </span>
+
+            </div>
+
+
+
+            <!-- TABLE -->
+
+            <div class="table-wrapper">
+
+                <table class="results-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Student
+                            </th>
+
+                            <th>
+                                Roll Number
+                            </th>
+
+                            <th>
+                                Class
+                            </th>
+
+                            <th>
+                                Total Days
+                            </th>
+
+                            <th>
+                                Present
+                            </th>
+
+                            <th>
+                                Absent
+                            </th>
+
+                            <th>
+                                Attendance
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                    {% for student in results %}
+
+                    <tr>
+
+
+                        <!-- STUDENT -->
+
+                        <td>
+
+                            <div class="student-cell">
+
+                                <div class="avatar">
+
+                                    {{ student['name'][0]|upper }}
+
+                                </div>
+
+                                <div>
+
+                                    <strong>
+                                        {{ student['name'] }}
+                                    </strong>
+
+                                    <small>
+                                        Student ID {{ student['id'] }}
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- ROLL -->
+
+                        <td>
+
+                            <span class="result-value">
+                                {{ student['roll_number'] }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- CLASS -->
+
+                        <td>
+
+                            <span class="result-value">
+                                {{ student['class_name'] }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- TOTAL -->
+
+                        <td>
+
+                            <span class="result-number">
+                                {{ student['total_days'] }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- PRESENT -->
+
+                        <td>
+
+                            <span class="result-number present-number">
+                                {{ student['present_days'] }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- ABSENT -->
+
+                        <td>
+
+                            <span class="result-number absent-number">
+                                {{ student['absent_days'] }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- ATTENDANCE RATE -->
+
+                        <td>
+
+                            {% if student['attendance_rate'] >= 75 %}
+
+                                <span class="attendance-rate good">
+                                    {{ student['attendance_rate'] }}%
+                                </span>
+
+                            {% elif student['attendance_rate'] >= 60 %}
+
+                                <span class="attendance-rate warning">
+                                    {{ student['attendance_rate'] }}%
+                                </span>
+
+                            {% else %}
+
+                                <span class="attendance-rate danger">
+                                    {{ student['attendance_rate'] }}%
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                    </tr>
+
+                    {% endfor %}
+
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+        </div>
+
+
+        {% else %}
+
+
+        <!-- =================================================
+             EMPTY STATE
+             ================================================= -->
+
+        <div class="panel empty-results">
+
+            <div class="empty-results-icon">
+                ✓
+            </div>
+
+            <h2>
+                No Attendance Data
+            </h2>
+
+            <p>
+                No attendance records have been recorded yet.
+            </p>
+
+            <a
+                href="/attendance"
+                class="primary-btn"
+            >
+                Take Attendance
+            </a>
+
+        </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+</main>
+
+
+</body>
+
+</html>

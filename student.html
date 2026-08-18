@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Students | EduTrack</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+
+        /* =========================================================
+           STUDENT CLASS / SECTION CONTROLS
+           ========================================================= */
+
+        .class-section-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 18px;
+
+            width: 100%;
+        }
+
+
+        /* =========================================================
+           SELECT WRAPPER
+           ========================================================= */
+
+        .select-wrapper {
+            position: relative;
+
+            width: 100%;
+        }
+
+
+        /* =========================================================
+           CUSTOM SELECT
+           ========================================================= */
+
+        .form-select {
+            width: 100%;
+
+            min-height: 43px;
+
+            padding: 11px 42px 11px 14px;
+
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+
+            border: 1px solid var(--border);
+
+            border-radius: 10px;
+
+            outline: none;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255,255,255,0.045),
+                    rgba(255,255,255,0.018)
+                );
+
+            color: var(--text);
+
+            font-family: inherit;
+
+            font-size: 12px;
+
+            font-weight: 500;
+
+            cursor: pointer;
+
+            transition:
+                border-color 0.2s ease,
+                background 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.2s ease;
+        }
+
+
+        .form-select:hover {
+            border-color:
+                rgba(79,156,255,0.25);
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(79,156,255,0.055),
+                    rgba(154,114,255,0.025)
+                );
+        }
+
+
+        .form-select:focus {
+            border-color:
+                rgba(79,156,255,0.55);
+
+            background:
+                rgba(79,156,255,0.045);
+
+            box-shadow:
+                0 0 0 3px rgba(79,156,255,0.08),
+                0 0 25px rgba(79,156,255,0.05);
+        }
+
+
+        /* Dropdown options */
+
+        .form-select option {
+            background: #11192b;
+
+            color: #f4f7ff;
+
+            font-family: inherit;
+
+            font-size: 12px;
+        }
+
+
+        /* =========================================================
+           CUSTOM DROPDOWN ARROW
+           ========================================================= */
+
+        .select-wrapper::after {
+            content: "";
+
+            position: absolute;
+
+            top: 50%;
+            right: 15px;
+
+            width: 7px;
+            height: 7px;
+
+            border-right:
+                1.5px solid var(--text-muted);
+
+            border-bottom:
+                1.5px solid var(--text-muted);
+
+            transform:
+                translateY(-65%)
+                rotate(45deg);
+
+            pointer-events: none;
+
+            transition:
+                border-color 0.2s ease,
+                transform 0.2s ease;
+        }
+
+
+        .select-wrapper:focus-within::after {
+            border-color:
+                var(--blue-light);
+
+            transform:
+                translateY(-35%)
+                rotate(225deg);
+        }
+
+
+        /* =========================================================
+           DISABLED SECTION SELECT
+           ========================================================= */
+
+        .form-select:disabled {
+            cursor: not-allowed;
+
+            opacity: 0.5;
+
+            background:
+                rgba(255,255,255,0.018);
+
+            border-color:
+                rgba(255,255,255,0.05);
+        }
+
+
+        .form-select:disabled + .select-placeholder {
+            opacity: 0.45;
+        }
+
+
+        /* =========================================================
+           CLASS / SECTION HELPER TEXT
+           ========================================================= */
+
+        .class-section-info {
+            margin-top: 7px;
+
+            color: var(--text-muted);
+
+            font-size: 9px;
+
+            line-height: 1.4;
+        }
+
+
+        /* =========================================================
+           CLASS + SECTION BADGES
+           ========================================================= */
+
+        .class-badge,
+        .section-badge {
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            padding: 6px 9px;
+
+            border-radius: 8px;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+            white-space: nowrap;
+        }
+
+
+        .class-badge {
+            color: #8ec3ff;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(79,156,255,0.13),
+                    rgba(79,156,255,0.05)
+                );
+
+            border:
+                1px solid rgba(79,156,255,0.18);
+        }
+
+
+        .section-badge {
+            margin-left: 5px;
+
+            color: #b7a0ff;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(154,114,255,0.13),
+                    rgba(154,114,255,0.05)
+                );
+
+            border:
+                1px solid rgba(154,114,255,0.18);
+        }
+
+
+        /* =========================================================
+           STUDENT FORM
+           ========================================================= */
+
+        .student-form-panel {
+            overflow: visible;
+        }
+
+
+        .student-form {
+            position: relative;
+        }
+
+
+        /* =========================================================
+           RESPONSIVE
+           ========================================================= */
+
+        @media (max-width: 700px) {
+
+            .class-section-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     SIDEBAR
+     ========================================================= -->
+
+<aside class="sidebar">
+
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            E
+        </div>
+
+        <div>
+
+            <h2>EduTrack</h2>
+
+            <span>
+                Smart Attendance
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <nav>
+
+
+        <!-- DASHBOARD -->
+
+        <a href="/" class="nav-link">
+
+            <span class="nav-icon">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+
+                    <path
+                        d="M3 10.5L12 3l9 7.5"
+                    />
+
+                    <path
+                        d="M5 9.5V21h14V9.5"
+                    />
+
+                    <path
+                        d="M9 21v-6h6v6"
+                    />
+
+                </svg>
+
+            </span>
+
+            <span class="nav-text">
+                Dashboard
+            </span>
+
+        </a>
+
+
+        <!-- STUDENTS -->
+
+        <a href="/student" class="nav-link active">
+
+            <span class="nav-icon">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+
+                    <circle
+                        cx="9"
+                        cy="8"
+                        r="3"
+                    />
+
+                    <path
+                        d="M3.5 20c.5-3.5 2.3-5.5 5.5-5.5s5 2 5.5 5.5"
+                    />
+
+                    <path
+                        d="M16 5.5c1.7.3 3 1.7 3 3.5s-1.3 3.2-3 3.5"
+                    />
+
+                    <path
+                        d="M16 14.5c2.5.3 4.2 2.1 4.5 5"
+                    />
+
+                </svg>
+
+            </span>
+
+            <span class="nav-text">
+                Students
+            </span>
+
+        </a>
+
+
+        <!-- ATTENDANCE -->
+
+        <a href="/attendance" class="nav-link">
+
+            <span class="nav-icon">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+
+                    <path
+                        d="M5 12.5l4 4L19 6.5"
+                    />
+
+                </svg>
+
+            </span>
+
+            <span class="nav-text">
+                Attendance
+            </span>
+
+        </a>
+
+
+    </nav>
+
+
+    <!-- SIDEBAR BOTTOM -->
+
+    <div class="sidebar-bottom">
+
+        <div class="school-mini">
+
+            <div class="school-avatar">
+                S
+            </div>
+
+            <div>
+
+                <strong>
+                    Virendra Swaroop Group of Institutions
+                </strong>
+
+                <small>
+                    Administrator
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+</aside>
+
+
+
+<!-- =========================================================
+     MAIN CONTENT
+     ========================================================= -->
+
+<main class="main">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <header class="topbar">
+
+        <div>
+
+            <p class="eyebrow">
+                STUDENT MANAGEMENT
+            </p>
+
+            <h1>
+                Students
+            </h1>
+
+            <p class="subtitle">
+                Manage students by class and section.
+            </p>
+
+        </div>
+
+
+        <a
+            href="#add-student"
+            class="primary-btn"
+        >
+
+            + Add Student
+
+        </a>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         STUDENTS TABLE
+         ===================================================== -->
+
+    <section class="panel">
+
+
+        <div class="panel-header">
+
+            <div>
+
+                <h3>
+                    All Students
+                </h3>
+
+                <p>
+                    Students currently registered in EduTrack.
+                </p>
+
+            </div>
+
+
+            <span class="attendance-count">
+
+                {{ students|length }} Students
+
+            </span>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Student
+                        </th>
+
+                        <th>
+                            Roll Number
+                        </th>
+
+                        <th>
+                            Class
+                        </th>
+
+                        <th>
+                            Email
+                        </th>
+
+                        <th>
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+
+                {% for student in students %}
+
+
+                    <tr>
+
+
+                        <!-- STUDENT -->
+
+                        <td>
+
+                            <div class="student-cell">
+
+                                <div class="avatar">
+
+                                    {{ student['name'][0]|upper }}
+
+                                </div>
+
+                                <div>
+
+                                    <strong>
+                                        {{ student['name'] }}
+                                    </strong>
+
+                                    <small>
+                                        ID: {{ student['id'] }}
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- ROLL NUMBER -->
+
+                        <td>
+
+                            {{ student['roll_number'] }}
+
+                        </td>
+
+
+                        <!-- CLASS + SECTION -->
+
+                        <td>
+
+
+                            {% if student['class_label'] %}
+
+
+                                <span class="class-badge">
+
+                                    Class {{ student['class_label'] }}
+
+                                </span>
+
+
+                                {% if student['section_label'] %}
+
+
+                                    <span class="section-badge">
+
+                                        Section {{ student['section_label'] }}
+
+                                    </span>
+
+
+                                {% endif %}
+
+
+                            {% else %}
+
+
+                                <span class="class-badge">
+
+                                    {{ student['class_name'] }}
+
+                                </span>
+
+
+                            {% endif %}
+
+
+                        </td>
+
+
+                        <!-- EMAIL -->
+
+                        <td>
+
+                            {{ student['email'] or '—' }}
+
+                        </td>
+
+
+                        <!-- ACTIONS -->
+
+                        <td>
+
+                            <div class="student-actions">
+
+
+                                <a
+                                    href="/edit-student/{{ student['id'] }}"
+                                    class="edit-btn"
+                                >
+
+                                    Edit
+
+                                </a>
+
+
+                                <a
+                                    href="/delete-student/{{ student['id'] }}"
+                                    class="delete-btn"
+                                    onclick="return confirm('Delete this student?');"
+                                >
+
+                                    Delete
+
+                                </a>
+
+
+                            </div>
+
+                        </td>
+
+
+                    </tr>
+
+
+                {% else %}
+
+
+                    <tr>
+
+                        <td colspan="5">
+
+                            <div class="empty-state">
+
+                                <h3>
+                                    No Students
+                                </h3>
+
+                                <p>
+                                    Add a student below.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                {% endfor %}
+
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         ADD STUDENT
+         ===================================================== -->
+
+    <section
+        class="panel student-form-panel"
+        id="add-student"
+    >
+
+
+        <div class="panel-header">
+
+            <div>
+
+                <h3>
+                    Add New Student
+                </h3>
+
+                <p>
+                    Register a student under a specific class and section.
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <form
+            action="/add-student"
+            method="POST"
+            class="student-form"
+        >
+
+
+            <!-- NAME -->
+
+            <div class="form-group">
+
+                <label>
+                    Student Name
+                </label>
+
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter student name"
+                    required
+                >
+
+            </div>
+
+
+            <!-- ROLL NUMBER -->
+
+            <div class="form-group">
+
+                <label>
+                    Roll Number
+                </label>
+
+                <input
+                    type="text"
+                    name="roll_number"
+                    placeholder="Enter roll number"
+                    required
+                >
+
+            </div>
+
+
+
+            <!-- =================================================
+                 CLASS + SECTION
+                 ================================================= -->
+
+            <div class="class-section-grid">
+
+
+                <!-- CLASS -->
+
+                <div class="form-group">
+
+                    <label>
+                        Class
+                    </label>
+
+
+                    <div class="select-wrapper">
+
+                        <select
+                            name="class_id"
+                            id="class-select"
+                            class="form-select"
+                            required
+                        >
+
+                            <option value="">
+                                Select Class
+                            </option>
+
+
+                            {% for class_item in classes %}
+
+
+                                <option
+                                    value="{{ class_item['id'] }}"
+                                >
+
+                                    Class {{ class_item['class_name'] }}
+
+                                </option>
+
+
+                            {% endfor %}
+
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="class-section-info">
+
+                        Select the class first to load its sections.
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- SECTION -->
+
+                <div class="form-group">
+
+                    <label>
+                        Section
+                    </label>
+
+
+                    <div class="select-wrapper">
+
+                        <select
+                            name="section_id"
+                            id="section-select"
+                            class="form-select"
+                            required
+                            disabled
+                        >
+
+                            <option value="">
+                                Select Section
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div
+                        class="class-section-info"
+                        id="section-info"
+                    >
+
+                        Select a class to view available sections.
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- EMAIL -->
+
+            <div class="form-group">
+
+                <label>
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="student@example.com"
+                >
+
+            </div>
+
+
+
+            <!-- SUBMIT -->
+
+            <button
+                type="submit"
+                class="primary-btn"
+            >
+
+                Add Student
+
+            </button>
+
+
+        </form>
+
+    </section>
+
+
+</main>
+
+
+
+<!-- =========================================================
+     CLASS → SECTION JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+
+    const classSelect =
+        document.getElementById("class-select");
+
+
+    const sectionSelect =
+        document.getElementById("section-select");
+
+
+    const sectionInfo =
+        document.getElementById("section-info");
+
+
+
+    /* =========================================================
+       CLASS DATA FROM FLASK / JINJA
+       ========================================================= */
+
+    const classData = {
+
+
+        {% for class_item in classes %}
+
+
+        "{{ class_item['id'] }}": [
+
+
+            {% for section in class_item['sections'] %}
+
+
+            {
+
+                id: "{{ section['id'] }}",
+
+                name: "{{ section['section_name'] }}"
+
+            }
+
+
+            {% if not loop.last %},{% endif %}
+
+
+            {% endfor %}
+
+
+        ]
+
+
+        {% if not loop.last %},{% endif %}
+
+
+        {% endfor %}
+
+
+    };
+
+
+
+    /* =========================================================
+       CLASS CHANGE
+       ========================================================= */
+
+    classSelect.addEventListener(
+        "change",
+        function () {
+
+
+            const selectedClass =
+                this.value;
+
+
+            /* Reset section */
+
+            sectionSelect.innerHTML =
+                '<option value="">Select Section</option>';
+
+
+            sectionSelect.value = "";
+
+
+            /* No class selected */
+
+            if (!selectedClass) {
+
+
+                sectionSelect.disabled =
+                    true;
+
+
+                sectionInfo.textContent =
+                    "Select a class to view available sections.";
+
+
+                return;
+
+            }
+
+
+
+            /* Get sections */
+
+            const sections =
+                classData[selectedClass] || [];
+
+
+
+            /* Enable section */
+
+            sectionSelect.disabled =
+                sections.length === 0;
+
+
+
+            /* Update helper text */
+
+            if (sections.length === 0) {
+
+
+                sectionInfo.textContent =
+                    "No sections are available for this class.";
+
+
+                return;
+
+            }
+
+
+            sectionInfo.textContent =
+                "Select the student's section.";
+
+
+
+            /* Add sections */
+
+            sections.forEach(
+                function (section) {
+
+
+                    const option =
+                        document.createElement("option");
+
+
+                    option.value =
+                        section.id;
+
+
+                    option.textContent =
+                        "Section " + section.name;
+
+
+                    sectionSelect.appendChild(
+                        option
+                    );
+
+
+                }
+            );
+
+
+        }
+    );
+
+
+</script>
+
+
+</body>
+
+</html>

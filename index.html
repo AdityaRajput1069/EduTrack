@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>EduTrack | Attendance Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<!-- ================================= -->
+<!-- SIDEBAR -->
+<!-- ================================= -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            E
+        </div>
+
+        <div>
+
+            <h2>EduTrack</h2>
+
+            <span>
+                Smart Attendance
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <nav>
+
+        <!-- DASHBOARD -->
+
+        <a href="/" class="nav-link active">
+
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V21h14V9.5"></path>
+                    <path d="M9 21v-6h6v6"></path>
+                </svg>
+            </span>
+
+            <span>Dashboard</span>
+
+        </a>
+
+
+        <!-- STUDENTS -->
+
+        <a href="/student" class="nav-link">
+
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M2 21v-2a5 5 0 0 1 10 0v2"></path>
+                    <path d="M16 3.5a4 4 0 0 1 0 7.8"></path>
+                    <path d="M17 14a5 5 0 0 1 5 5v2"></path>
+                </svg>
+            </span>
+
+            <span>Students</span>
+
+        </a>
+
+
+        <!-- ATTENDANCE -->
+
+        <a href="/attendance" class="nav-link">
+
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+                    <path d="M8 2v4"></path>
+                    <path d="M16 2v4"></path>
+                    <path d="M3 9h18"></path>
+                    <path d="M8 14l2 2 5-5"></path>
+                </svg>
+            </span>
+
+            <span>Attendance</span>
+
+        </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <div class="school-mini">
+
+            <div class="school-avatar">
+                S
+            </div>
+
+
+            <div>
+
+                <strong>
+                    Virendra Swaroop Group of Institutions
+                </strong>
+
+                <small>
+                    Administrator
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</aside>
+
+
+
+<!-- ================================= -->
+<!-- MAIN CONTENT -->
+<!-- ================================= -->
+
+<main class="main">
+
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+
+        <div>
+
+            <p class="eyebrow">
+                ~Aditya
+            </p>
+
+
+            <h1>
+                Good morning,Teacher 🙌
+                <span class="title-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                        <path d="M10 21h4"></path>
+                    </svg>
+                </span>
+            </h1>
+
+
+            <p class="subtitle">
+                Here's what's happening with your students today.
+            </p>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- DYNAMIC DATE -->
+        <!-- ================================= -->
+
+        <div class="date-box">
+
+            <span class="date-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+                    <path d="M8 2v4"></path>
+                    <path d="M16 2v4"></path>
+                    <path d="M3 9h18"></path>
+                </svg>
+            </span>
+
+
+            <div>
+
+                <strong id="dashboard-date">
+                    Loading date...
+                </strong>
+
+                <small id="dashboard-day">
+                    Loading...
+                </small>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- ================================= -->
+    <!-- STATISTICS -->
+    <!-- ================================= -->
+
+    <section class="stats-grid">
+
+
+        <!-- TOTAL STUDENTS -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon blue">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M2 21v-2a5 5 0 0 1 10 0v2"></path>
+                    <path d="M16 3.5a4 4 0 0 1 0 7.8"></path>
+                    <path d="M17 14a5 5 0 0 1 5 5v2"></path>
+                </svg>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Total Students
+                </span>
+
+                <h2>
+                    248
+                </h2>
+
+                <small>
+                    Across all classes
+                </small>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- PRESENT -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon green">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12l4 4L19 6"></path>
+                </svg>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Present Today
+                </span>
+
+                <h2>
+                    221
+                </h2>
+
+                <small class="positive">
+                    89.1% attendance
+                </small>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ABSENT -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon orange">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 8v5"></path>
+                    <path d="M12 16h.01"></path>
+                </svg>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Absent Today
+                </span>
+
+                <h2>
+                    27
+                </h2>
+
+                <small>
+                    10.9% of students
+                </small>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- LOW ATTENDANCE -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon purple">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M10.3 3.4L2.4 17a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.4a2 2 0 0 0-3.4 0z"></path>
+                    <path d="M12 9v4"></path>
+                    <path d="M12 16h.01"></path>
+                </svg>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Low Attendance
+                </span>
+
+                <h2>
+                    14
+                </h2>
+
+                <small>
+                    Needs attention
+                </small>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ================================= -->
+    <!-- CONTENT GRID -->
+    <!-- ================================= -->
+
+    <section class="content-grid">
+
+
+        <!-- ATTENDANCE OVERVIEW -->
+
+        <div class="panel large-panel">
+
+
+            <div class="panel-header">
+
+
+                <div>
+
+                    <h3>
+                        Attendance Overview
+                    </h3>
+
+                    <p>
+                        Today's attendance by class
+                    </p>
+
+                </div>
+
+
+                <button class="outline-btn">
+                    This Week ▾
+                </button>
+
+            </div>
+
+
+
+            <div class="attendance-list">
+
+
+                <!-- CLASS 10-A -->
+
+                <div class="class-row">
+
+                    <div class="class-info">
+
+                        <strong>
+                            Class 10-A
+                        </strong>
+
+                        <span>
+                            42 students
+                        </span>
+
+                    </div>
+
+
+                    <div class="progress">
+
+                        <div class="progress-bar"
+                             style="width: 95%">
+                        </div>
+
+                    </div>
+
+
+                    <strong>
+                        95%
+                    </strong>
+
+                </div>
+
+
+
+                <!-- CLASS 10-B -->
+
+                <div class="class-row">
+
+                    <div class="class-info">
+
+                        <strong>
+                            Class 10-B
+                        </strong>
+
+                        <span>
+                            39 students
+                        </span>
+
+                    </div>
+
+
+                    <div class="progress">
+
+                        <div class="progress-bar"
+                             style="width: 91%">
+                        </div>
+
+                    </div>
+
+
+                    <strong>
+                        91%
+                    </strong>
+
+                </div>
+
+
+
+                <!-- CLASS 9-A -->
+
+                <div class="class-row">
+
+                    <div class="class-info">
+
+                        <strong>
+                            Class 9-A
+                        </strong>
+
+                        <span>
+                            44 students
+                        </span>
+
+                    </div>
+
+
+                    <div class="progress">
+
+                        <div class="progress-bar"
+                             style="width: 87%">
+                        </div>
+
+                    </div>
+
+
+                    <strong>
+                        87%
+                    </strong>
+
+                </div>
+
+
+
+                <!-- CLASS 9-B -->
+
+                <div class="class-row">
+
+                    <div class="class-info">
+
+                        <strong>
+                            Class 9-B
+                        </strong>
+
+                        <span>
+                            41 students
+                        </span>
+
+                    </div>
+
+
+                    <div class="progress">
+
+                        <div class="progress-bar"
+                             style="width: 83%">
+                        </div>
+
+                    </div>
+
+
+                    <strong>
+                        83%
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ================================= -->
+        <!-- QUICK ACTIONS -->
+        <!-- ================================= -->
+
+        <div class="panel">
+
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h3>
+                        Quick Actions
+                    </h3>
+
+                    <p>
+                        Manage your classroom
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- TAKE ATTENDANCE -->
+
+            <a href="/attendance"
+               class="action-card">
+
+
+                <div class="action-icon green">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12l4 4L19 6"></path>
+                    </svg>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        Take Attendance
+                    </strong>
+
+                    <span>
+                        Mark today's attendance
+                    </span>
+
+                </div>
+
+
+                <b>
+                    ›
+                </b>
+
+            </a>
+
+
+
+            <!-- ADD STUDENT -->
+
+            <a href="/student"
+               class="action-card">
+
+
+                <div class="action-icon blue">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 5v14"></path>
+                        <path d="M5 12h14"></path>
+                    </svg>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        Add Student
+                    </strong>
+
+                    <span>
+                        Register a new student
+                    </span>
+
+                </div>
+
+
+                <b>
+                    ›
+                </b>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ================================= -->
+    <!-- LOW ATTENDANCE -->
+    <!-- ================================= -->
+
+    <section class="panel">
+
+
+        <div class="panel-header">
+
+
+            <div>
+
+                <h3>
+                    Students Needing Attention
+                </h3>
+
+                <p>
+                    Students with attendance below 75%
+                </p>
+
+            </div>
+
+
+            <button class="outline-btn">
+                View All
+            </button>
+
+        </div>
+
+
+
+        <div class="table-wrapper">
+
+
+            <table>
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Student
+                        </th>
+
+                        <th>
+                            Class
+                        </th>
+
+                        <th>
+                            Attendance
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+
+                <tbody>
+
+
+                    <!-- STUDENT 1 -->
+
+                    <tr>
+
+
+                        <td>
+
+                            <div class="student-cell">
+
+
+                                <div class="avatar">
+                                    RK
+                                </div>
+
+
+                                <div>
+
+                                    <strong>
+                                        Aditya Rajput
+                                    </strong>
+
+                                    <small>
+                                        Roll No. 69
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+                            B.Tech CSE
+                        </td>
+
+
+                        <td>
+                            68%
+                        </td>
+
+
+                        <td>
+
+                            <span class="badge danger">
+                                Low
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+
+
+                    <!-- STUDENT 2 -->
+
+                    <tr>
+
+
+                        <td>
+
+                            <div class="student-cell">
+
+
+                                <div class="avatar">
+                                    PS
+                                </div>
+
+
+                                <div>
+
+                                    <strong>
+                                        Shushant Singh Chauhan
+                                    </strong>
+
+                                    <small>
+                                        Roll No. 69
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+                            B.Tech CSE
+                        </td>
+
+
+                        <td>
+                            59%
+                        </td>
+
+
+                        <td>
+
+                            <span class="badge warning">
+                                Watch
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+
+                </tbody>
+
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+</main>
+
+
+<!-- ================================= -->
+<!-- DYNAMIC DASHBOARD DATE -->
+<!-- ================================= -->
+
+<script>
+
+    function updateDashboardDate() {
+
+        const now = new Date();
+
+        const dateElement =
+            document.getElementById("dashboard-date");
+
+        const dayElement =
+            document.getElementById("dashboard-day");
+
+
+        const dateFormatter =
+            new Intl.DateTimeFormat(
+                "en-IN",
+                {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+
+
+        const dayFormatter =
+            new Intl.DateTimeFormat(
+                "en-IN",
+                {
+                    weekday: "long"
+                }
+            );
+
+
+        dateElement.textContent =
+            dateFormatter.format(now);
+
+        dayElement.textContent =
+            dayFormatter.format(now);
+
+    }
+
+
+    updateDashboardDate();
+
+</script>
+
+
+</body>
+
+</html>
